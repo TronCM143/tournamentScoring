@@ -1,0 +1,145 @@
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #f4f8fc;
+}
+
+.dashboard-container {
+  padding: 50px 20px;
+  max-width: 1000px;
+  margin: auto;
+}
+
+.dashboard-title {
+  text-align: center;
+  margin-bottom: 50px;
+  font-size: 34px;
+  font-weight: 600;
+  color: #1a73e8;
+}
+
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.schedule-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  padding: 22px 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  border: 2px solid transparent;
+}
+
+.schedule-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(26, 115, 232, 0.12);
+}
+
+.schedule-card.selected {
+  border: 2px solid #1a73e8;
+}
+
+.schedule-info .teams {
+  font-size: 18px;
+  font-weight: 600;
+  color: #222;
+  margin-bottom: 6px;
+}
+
+.schedule-info .details {
+  font-size: 14px;
+  color: #666;
+}
+
+.schedule-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+/* Button */
+.schedule-actions button {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #1a73e8;
+  color: white;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.schedule-actions button:hover {
+  background: #155cc6;
+}
+
+/* Status Badges */
+.status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status.upcoming {
+  background: #e3f2fd;
+  color: #1a73e8;
+}
+
+.status.live {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.status.finished {
+  background: #f1f3f4;
+  color: #616161;
+}
+
+
+.add-match-card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  margin-bottom: 40px;
+}
+
+.add-match-card h3 {
+  margin-bottom: 20px;
+  color: #1a73e8;
+}
+
+.form-row {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.form-row input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+}
+
+.add-match-card button {
+  background: #1a73e8;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.add-match-card button:hover {
+  background: #155cc6;
+}

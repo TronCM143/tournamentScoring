@@ -1,0 +1,47 @@
+body {
+  margin: 0;
+  background: #0b1f3a;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: white;
+}
+
+.tv-container {
+  height: 100vh;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 50px;
+}
+
+.team-display {
+  flex: 1;
+  text-align: center;
+}
+
+.team-name {
+  font-size: 60px;
+  margin-bottom: 30px;
+}
+
+.tv-score {
+  font-size: 180px;
+  font-weight: bold;
+}
+
+.center-display {
+  width: 400px;
+  text-align: center;
+}
+
+.tv-timer {
+  font-size: 80px;
+  margin-bottom: 30px;
+}
+
+.tv-status {
+  font-size: 40px;
+}
+
+.leading .tv-score {
+  color: #00e5ff;
+}

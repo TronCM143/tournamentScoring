@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Enter Reservation PIN</title>
+    <link rel="stylesheet" href="../styling/enterPin.css">
+</head>
+
+<body>
+
+    <div class="container">
+        <h1 class="title">Enter Reservation PIN</h1>
+        <p class="subtitle">Provided after successful payment</p>
+
+        <input type="text" id="pinInput" class="pin-input" placeholder="Enter PIN Code" maxlength="10">
+
+        <button class="primary-button" onclick="submitPin()">
+            Continue
+        </button>
+
+        <p id="error" class="error-message"></p>
+    </div>
+
+    <script>
+        function submitPin() {
+            const pin = document.getElementById("pinInput").value.trim();
+            const error = document.getElementById("error");
+
+            if (pin === "") {
+                error.innerText = "Please enter a valid PIN.";
+                return;
+            }
+
+            let matchData = null;
+
+            // ====================== PREDEFINED PINs (prototype) ======================
+            if (pin === "3834754") {
+                matchData = {
+                    teamA: "Team Alpha",
+                    teamB: "Team Bravo",
+                    court: "1",
+                    startTime: "5:00 AM",
+                    endTime: "8:00 AM"
+                };
+            }
+            else if (pin === "3928471") {
+                matchData = {
+                    teamA: "Team Charlie",
+                    teamB: "Team Delta",
+                    court: "2",
+                    startTime: "9:00 AM",
+                    endTime: "11:00 AM"
+                };
+            }
+            else if (pin === "4758293") {
+                matchData = {
+                    teamA: "Team Echo",
+                    teamB: "Team Foxtrot",
+                    court: "3",
+                    startTime: "1:00 PM",
+                    endTime: "2:30 PM"
+                };
+            }
+            else if (pin === "5839204") {
+                matchData = {
+                    teamA: "Team Golf",
+                    teamB: "Team Hotel",
+                    court: "4",
+                    startTime: "3:00 PM",
+                    endTime: "5:30 PM"
+                };
+            }
+            // Add more PINs here...
+
+            if (!matchData) {
+                error.innerText = "Invalid PIN.";
+                return;
+            }
+
+            // ====================== CALCULATE DURATION FROM START & END TIME ======================
+            function timeToMinutes(timeStr) {
+                let [time, period] = timeStr.split(" ");
+                let [h, m] = time.split(":").map(Number);
+
+                if (period === "PM" && h !== 12) h += 12;
+                if (period === "AM" && h === 12) h = 0;
+
+                return h * 60 + m;
+            }
+
+            const startMin = timeToMinutes(matchData.startTime);
+            let endMin = timeToMinutes(matchData.endTime);
+            if (endMin < startMin) endMin += 1440;   // handles overnight (rare)
+
+            const durationMinutes = endMin - startMin;   // this is what we send to the controller
+
+            // ====================== NAVIGATE TO CORRECT COURT CONTROLLER ======================
+            let controllerPage = "";
+            if (matchData.court === "1") controllerPage = "court1Controller.html";
+            else if (matchData.court === "2") controllerPage = "court2Controller.html";
+            else if (matchData.court === "3") controllerPage = "court3Controller.html";
+            else if (matchData.court === "4") controllerPage = "court4Controller.html";
+            else {
+                alert("Invalid court number!");
+                return;
+            }
+
+            // Encode for URL
+            const team1 = encodeURIComponent(matchData.teamA);
+            const team2 = encodeURIComponent(matchData.teamB);
+            const court = matchData.court;
+
+            // Save reservation + live data (court-specific key)
+            localStorage.setItem("reservationPIN", pin);
+            localStorage.setItem(`liveMatchDataCourt${court}`, JSON.stringify({
+                team1: matchData.teamA,
+                team2: matchData.teamB,
+                score1: 0,
+                score2: 0,
+                remainingSeconds: durationMinutes * 60,
+                totalSeconds: durationMinutes * 60,
+                status: "Ready",
+                court: court,
+                startTime: matchData.startTime,   // ← saved for future display
+                endTime: matchData.endTime      // ← saved for future display
+            }));
+
+            // Go to the correct court controller
+            window.location.href = `${controllerPage}?team1=${team1}&team2=${team2}&time=${durationMinutes}&court=${court}`;
+        }
+    </script>
+
+</body>
+
+</html>

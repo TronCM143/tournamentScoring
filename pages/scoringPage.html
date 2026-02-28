@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Match Scoreboard</title>
+  <link rel="stylesheet" href="../styling/scoringStyle.css">
+</head>
+<body>
+
+<div class="scoreboard-container">
+
+  <div class="teams-section">
+
+    <!-- TEAM 1 -->
+    <div class="team" id="team1Section">
+      <h2 id="team1Name">Team 1</h2>
+      <div class="score" id="score1">0</div>
+      <div class="buttons">
+        <button onclick="updateScore(1, 1)">+</button>
+        <button onclick="updateScore(1, -1)">-</button>
+      </div>
+    </div>
+
+    <!-- CENTER TIMER -->
+    <div class="center-section">
+      <div class="timer" id="timerDisplay">00:00</div>
+      <div class="timer-buttons">
+        <button onclick="startTimer()">Start</button>
+        <button onclick="pauseTimer()">Pause</button>
+        <button onclick="restartMatch()">Restart</button>
+        <button class="end-btn" onclick="endMatch()">End Match</button>
+      </div>
+      <div class="match-status" id="matchStatus">Ready</div>
+    </div>
+
+    <!-- TEAM 2 -->
+    <div class="team" id="team2Section">
+      <h2 id="team2Name">Team 2</h2>
+      <div class="score" id="score2">0</div>
+      <div class="buttons">
+        <button onclick="updateScore(2, 1)">+</button>
+        <button onclick="updateScore(2, -1)">-</button>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search)
+
+  const team1 = params.get("team1") || "Team 1"
+  const team2 = params.get("team2") || "Team 2"
+  const allocatedMinutes = parseInt(params.get("time")) || 10
+
+  document.getElementById("team1Name").innerText = team1
+  document.getElementById("team2Name").innerText = team2
+
+  let score1 = 0
+  let score2 = 0
+  let totalSeconds = allocatedMinutes * 60
+  let remainingSeconds = totalSeconds
+  let timerInterval = null
+  let isRunning = false
+  let matchEnded = false
+
+  function updateScore(team, value) {
+    if (matchEnded) return
+
+    if (team === 1) {
+      score1 = Math.max(0, score1 + value)
+      document.getElementById("score1").innerText = score1
+    } else {
+      score2 = Math.max(0, score2 + value)
+      document.getElementById("score2").innerText = score2
+    }
+    syncToDisplay()
+    highlightLeader()
+  }
+
+  function highlightLeader() {
+    const t1 = document.getElementById("team1Section")
+    const t2 = document.getElementById("team2Section")
+
+    t1.classList.remove("leading")
+    t2.classList.remove("leading")
+
+    if (score1 > score2) t1.classList.add("leading")
+    if (score2 > score1) t2.classList.add("leading")
+  }
+
+  function formatTime(seconds) {
+    const min = Math.floor(seconds / 60)
+    const sec = seconds % 60
+    return String(min).padStart(2, '0') + ":" + String(sec).padStart(2, '0')
+  }
+
+  function startTimer() {
+    if (isRunning || matchEnded) return
+    isRunning = true
+    document.getElementById("matchStatus").innerText = "LIVE"
+
+    timerInterval = setInterval(() => {
+      if (remainingSeconds > 0) {
+      remainingSeconds--
+document.getElementById("timerDisplay").innerText = formatTime(remainingSeconds)
+syncToDisplay()   // 🔥 ADD THIS
+      } else {
+        endMatch()
+      }
+    }, 1000)
+  }
+
+  function pauseTimer() {
+    clearInterval(timerInterval)
+    isRunning = false
+    if (!matchEnded) {
+      document.getElementById("matchStatus").innerText = "Paused"
+    }
+  }
+
+  function restartMatch() {
+    clearInterval(timerInterval)
+    isRunning = false
+    matchEnded = false
+
+    score1 = 0
+    score2 = 0
+    remainingSeconds = totalSeconds
+
+    document.getElementById("score1").innerText = 0
+    document.getElementById("score2").innerText = 0
+    document.getElementById("timerDisplay").innerText = formatTime(remainingSeconds)
+    document.getElementById("matchStatus").innerText = "Ready"
+
+    document.getElementById("team1Section").classList.remove("leading")
+    document.getElementById("team2Section").classList.remove("leading")
+    syncToDisplay()
+
+}
+
+  function endMatch() {
+    clearInterval(timerInterval)
+    isRunning = false
+    matchEnded = true
+
+    let winner = "Draw"
+    if (score1 > score2) winner = team1
+    if (score2 > score1) winner = team2
+
+    document.getElementById("matchStatus").innerText =
+      winner === "Draw" ? "Match Drawn" : winner + " Wins!"
+
+    alert(winner === "Draw" ? "Match Drawn!" : winner + " Wins!")
+
+    syncToDisplay()
+  }
+
+  document.getElementById("timerDisplay").innerText =
+    formatTime(remainingSeconds)
+
+
+    function syncToDisplay() {
+  const matchData = {
+    team1,
+    team2,
+    score1,
+    score2,
+    remainingSeconds,
+    totalSeconds,
+    status: document.getElementById("matchStatus").innerText
+  }
+
+  localStorage.setItem("liveMatchData", JSON.stringify(matchData))
+
+
+}
+syncToDisplay()
+
+</script>
+
+</body>
+</html>

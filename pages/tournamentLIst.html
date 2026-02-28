@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tournament Schedule Dashboard</title>
+  <link rel="stylesheet" href="../styling/tournaPageStyle.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+  <h1 class="dashboard-title">Tournament Schedule</h1>
+
+  <!-- ADD MATCH FORM -->
+  <div class="add-match-card">
+    <h3>Add New Match</h3>
+    <div class="form-row">
+      <input type="text" id="teamA" placeholder="Team A Name">
+      <input type="text" id="teamB" placeholder="Team B Name">
+    </div>
+    <div class="form-row">
+      <input type="text" id="court" placeholder="Court (e.g. Court 1)">
+      <input type="time" id="time">
+      <input type="number" id="duration" placeholder="Duration (mins)">
+    </div>
+    <button onclick="addMatch()">Add Match</button>
+  </div>
+
+  <!-- MATCH LIST -->
+  <div id="scheduleList" class="schedule-list"></div>
+
+</div>
+
+<script>
+  let schedules = []
+  let selectedMatchId = null
+  let matchCounter = 1
+
+  function addMatch() {
+    const teamA = document.getElementById("teamA").value.trim()
+    const teamB = document.getElementById("teamB").value.trim()
+    const court = document.getElementById("court").value.trim()
+    const timeInput = document.getElementById("time").value
+    const duration = document.getElementById("duration").value
+
+    if (!teamA || !teamB || !court || !timeInput || !duration) {
+      alert("Please fill all fields")
+      return
+    }
+
+    const formattedTime = formatTime(timeInput)
+
+    const newMatch = {
+      id: matchCounter++,
+      court,
+      teamA,
+      teamB,
+      time: formattedTime,
+      duration,
+      status: "Upcoming"
+    }
+
+    schedules.push(newMatch)
+    renderSchedules()
+    clearForm()
+  }
+
+  function formatTime(time24) {
+    const [hour, minute] = time24.split(":")
+    let h = parseInt(hour)
+    const ampm = h >= 12 ? "PM" : "AM"
+    h = h % 12
+    h = h ? h : 12
+    return `${h}:${minute} ${ampm}`
+  }
+
+  function clearForm() {
+    document.getElementById("teamA").value = ""
+    document.getElementById("teamB").value = ""
+    document.getElementById("court").value = ""
+    document.getElementById("time").value = ""
+    document.getElementById("duration").value = ""
+  }
+
+  function renderSchedules() {
+    const container = document.getElementById("scheduleList")
+    container.innerHTML = ""
+
+    schedules.forEach(match => {
+      const card = document.createElement("div")
+      card.className = "schedule-card"
+      card.onclick = () => selectMatch(match.id)
+
+      card.innerHTML = `
+        <div class="schedule-info">
+          <div class="teams">
+            ${match.teamA} vs ${match.teamB}
+          </div>
+          <div class="details">
+            ${match.court} • ${match.time} • ${match.duration} mins
+          </div>
+        </div>
+
+        <div class="schedule-actions">
+          <span class="status ${match.status.toLowerCase()}">
+            ${match.status}
+          </span>
+          ${match.status === "Upcoming" ? 
+            `<button onclick="startMatch(event, ${match.id})">Start</button>` : 
+            ""}
+        </div>
+      `
+      container.appendChild(card)
+    })
+  }
+
+  function selectMatch(id) {
+    selectedMatchId = id
+    document.querySelectorAll(".schedule-card").forEach(card => {
+      card.classList.remove("selected")
+    })
+
+    const cards = document.querySelectorAll(".schedule-card")
+    cards.forEach((card, index) => {
+      if (schedules[index].id === id) {
+        card.classList.add("selected")
+      }
+    })
+  }
+
+  function startMatch(event, id) {
+    event.stopPropagation()
+    const match = schedules.find(m => m.id === id)
+    if (!match) return
+
+    const team1 = encodeURIComponent(match.teamA)
+    const team2 = encodeURIComponent(match.teamB)
+    const time = match.duration
+
+    window.location.href =
+      `scoringPage.html?team1=${team1}&team2=${team2}&time=${time}`
+  }
+</script>
+
+</body>
+</html>
